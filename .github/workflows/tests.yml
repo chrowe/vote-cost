@@ -13,3 +13,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/test_page.py
+      - run: python3 tests/test_build.py

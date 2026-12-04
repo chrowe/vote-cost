@@ -26,7 +26,8 @@ Needs Python 3.9+ and nothing else.
     python3 scripts/build_data.py
 
 `fetch_data.py` skips anything already in `data/raw/`. `build_data.py` writes
-`data/races.js` and the CSV, and stops with an error if the join looks wrong.
+`data/races.js`, the CSV and `data/excluded_records.csv`, and stops with an error if
+the join looks wrong or a filing amount isn't believable.
 
 The bulk downloads are not in git, so a fresh clone needs `fetch_data.py` before
 it can rebuild. The FEC API responses behind the shipped data are committed. FEC
@@ -41,12 +42,24 @@ methodology note updates itself. Without one, `DEMO_KEY` locks out after about
 ## Testing
 
     python3 tests/test_page.py
+    python3 tests/test_build.py
 
-Needs Python 3.9+ and Google Chrome, and nothing else. No downloads are needed, so
+The page tests need Python 3.9+ and Google Chrome, and nothing else. The build tests
+need only Python, using small made-up data. No downloads are needed, so
 it runs from a fresh clone. If Chrome isn't found, set `CHROME` to its path. The tests
 recalculate every displayed figure from `data/races.js` under every filter combination,
 and use real mouse movement for the tooltip. They also break figures in a copy of the
 page to confirm the checks notice. They run on every pull request through GitHub Actions.
+
+## What the build leaves out
+
+`data/excluded_records.csv` lists every record the build leaves out, with the reason:
+outside-spending filing rows, FEC candidate records and vote returns. Each rebuild
+rewrites it, and its summary is printed at the end of the build.
+
+For filings, this means rows left out of the filing-record sums. Most outside money
+comes from FEC's own totals, and FEC decides which filings those include. So a
+replaced filing being listed doesn't mean a figure changed because of it.
 
 ## Data decisions worth knowing
 
@@ -59,6 +72,7 @@ page to confirm the checks notice. They run on every pull request through GitHub
 | Filers typing stale, House, blank or wrong candidate IDs | Bulk rows matched by state and surname |
 | Lucas Kunce's committee converted to a PAC after the election | Spending taken from the PAC summary file |
 | Wesley Bell and Matt Rosendale | Excluded: their one committee mostly funded House campaigns |
+| Filing amounts that aren't believable | A filing over $50M that could count toward a race stops the build. Once reviewed, it can be listed in `KNOWN_BAD_FILINGS` with a reason. The largest real filing is $12M |
 
 ## Sources
 
